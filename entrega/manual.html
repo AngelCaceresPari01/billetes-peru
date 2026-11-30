@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de instalación y configuración — Billetes Perú</title>
+<link rel="stylesheet" href="apa.css">
+<style>
+  /* El manual usa interlineado 1,5 para que sea más fácil de seguir */
+  body { line-height: 1.5; }
+  h1 { margin-top: 0.6em; }
+  h2 { margin-top: 0.4em; }
+  p + p { margin-top: 0.2em; }
+  ol, ul { margin: 0.2em 0 0.4em; }
+  li { margin-bottom: 0.15em; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <p class="titulo sin-sangria">Billetes Perú<br>Manual de instalación y configuración</p>
+  <p class="sin-sangria">Angel Raul Caceres Pari y Francis Willian Ayamamani Añasco</p>
+  <p class="sin-sangria">Escuela Profesional de Ingeniería de Sistemas, Universidad Nacional de San Agustín de Arequipa</p>
+  <p class="sin-sangria">Plataformas Emergentes</p>
+  <p class="sin-sangria">Ing. R. Fabrizio Calienes R.</p>
+  <p class="sin-sangria">29 de noviembre de 2026</p>
+  <p class="sin-sangria" style="margin-top: 3em"><strong>Repositorio:</strong> https://github.com/AngelCaceresPari01/billetes-peru</p>
+</section>
+
+<h1>1. Introducción</h1>
+<p>Este manual explica cómo obtener, instalar y configurar Billetes Perú, una aplicación Android que reconoce billetes peruanos con la cámara y dice su valor en voz alta. Hay dos formas de usarlo:</p>
+<ul>
+  <li><strong>Instalación rápida (sección 4):</strong> instalar el APK en un celular, sin programar.</li>
+  <li><strong>Entorno de desarrollo (secciones 5 a 7):</strong> compilar la aplicación desde el código fuente y, si se desea, volver a entrenar el modelo.</li>
+</ul>
+<p>El punto de partida es el repositorio de GitHub (Figura 1) o el archivo comprimido <code>3_Codigo_Fuente_Billetes_Peru.zip</code> entregado junto con este manual; ambos tienen el mismo contenido.</p>
+
+<figure>
+  <p><span class="num">Figura 1</span><br><span class="tit">Repositorio del proyecto en GitHub</span></p>
+  <img src="img/github_repo.jpg" alt="Página principal del repositorio billetes-peru" style="width: 100%">
+  <p class="nota"><em>Nota.</em> https://github.com/AngelCaceresPari01/billetes-peru</p>
+</figure>
+
+<h1>2. Contenido del proyecto</h1>
+<pre>billetes-peru/
+├── apk/                          Instalador para Android (APK)
+├── billetes_app/                 Código de la aplicación (Flutter)
+│   ├── lib/                      Pantallas, servicios y widgets (Dart)
+│   ├── assets/modelo/            soles.tflite y labels.txt
+│   ├── assets/sonidos/           Tonos de aviso
+│   ├── android/  ios/            Configuración de cada plataforma
+│   └── test/                     Pruebas unitarias
+├── entrenamiento_billetes.ipynb  Notebook de entrenamiento (Colab)
+├── modelo_v1/                    Modelo y gráficas de resultados
+└── articulo_ieee/                Artículo del proyecto (LaTeX y PDF)</pre>
+
+<h1>3. Obtener el proyecto</h1>
+<h2>3.1 Desde GitHub</h2>
+<p class="sin-sangria">Con Git instalado, clona el repositorio:</p>
+<pre>git clone https://github.com/AngelCaceresPari01/billetes-peru.git</pre>
+<p class="sin-sangria">También puedes descargarlo sin Git desde el botón <strong>Code → Download ZIP</strong> (Figura 2).</p>
+<figure>
+  <p><span class="num">Figura 2</span><br><span class="tit">Descarga del repositorio como archivo ZIP</span></p>
+  <img src="img/github_code_zip.jpg" alt="Menú Code de GitHub con la opción Download ZIP" style="width: 100%">
+</figure>
+<h2>3.2 Desde el archivo comprimido</h2>
+<p class="sin-sangria">Descomprime <code>3_Codigo_Fuente_Billetes_Peru.zip</code> (clic derecho → Extraer todo, o con WinRAR o 7-Zip). Obtendrás la misma estructura de la sección 2.</p>
+
+<h1>4. Instalación rápida en un celular Android</h1>
+<p class="sin-sangria"><strong>Requisitos:</strong> Android 7.0 o superior, procesador ARM64 (casi todos los celulares de los últimos años), cámara trasera y unos 60 MB libres.</p>
+<ol>
+  <li>Descarga <code>apk/BilletesPeru-v1.0-arm64.apk</code> en el celular: en GitHub, abre el archivo y pulsa el botón de descarga, «Download raw file» (Figura 3). También puedes copiarlo al celular desde el archivo ZIP.</li>
+  <li>Abre el archivo descargado. Si Android lo pide, permite instalar aplicaciones de origen desconocido para el navegador o el gestor de archivos.</li>
+  <li>Pulsa <strong>Instalar</strong> y luego <strong>Abrir</strong>.</li>
+  <li>Cuando la aplicación lo solicite, permite el acceso a la <strong>cámara</strong>.</li>
+  <li>Crea una cuenta o pulsa <strong>Entrar como invitado</strong>.</li>
+  <li>Verifica que el teléfono tenga una voz en español: Ajustes del teléfono → Accesibilidad (o Sistema) → Salida de texto a voz → Motor de Google → instalar los datos de voz en español.</li>
+</ol>
+<figure>
+  <p><span class="num">Figura 3</span><br><span class="tit">Descarga del APK desde el repositorio</span></p>
+  <img src="img/github_apk.jpg" alt="Página del archivo APK en GitHub con el botón de descarga a la derecha" style="width: 100%">
+  <p class="nota"><em>Nota.</em> El botón de descarga es la flecha hacia abajo, a la derecha del botón «Raw».</p>
+</figure>
+
+<h1>5. Configuración del entorno de desarrollo</h1>
+<figure>
+  <p><span class="num">Tabla 1</span><br><span class="tit">Requisitos de software</span></p>
+  <table class="apa">
+    <thead><tr><th>Componente</th><th>Versión usada</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td>Flutter / Dart</td><td>3.44.1 / 3.12</td><td>Compilar la aplicación</td></tr>
+      <tr><td>Android Studio y Android SDK</td><td>SDK 36</td><td>Herramientas de Android y emulador</td></tr>
+      <tr><td>Git</td><td>2.5 o superior</td><td>Descargar el repositorio</td></tr>
+      <tr><td>Celular Android</td><td>Android 7.0 o superior</td><td>Probar la cámara (el emulador no sirve para esto)</td></tr>
+      <tr><td>Xcode (opcional)</td><td>macOS</td><td>Compilar para iPhone (no probado)</td></tr>
+    </tbody>
+  </table>
+</figure>
+<ol>
+  <li>Instala Flutter siguiendo https://docs.flutter.dev/get-started/install y agrega <code>flutter/bin</code> al PATH.</li>
+  <li>Revisa la instalación y acepta las licencias de Android:
+<pre>flutter doctor
+flutter doctor --android-licenses</pre></li>
+  <li>Descarga las dependencias y ejecuta las pruebas:
+<pre>cd billetes-peru/billetes_app
+flutter pub get
+flutter test</pre></li>
+  <li>En el celular activa la depuración USB: Ajustes → Acerca del teléfono → toca siete veces «Número de compilación» → Opciones de desarrollador → Depuración USB. Conéctalo por cable y acepta el aviso de autorización.</li>
+  <li>Comprueba que el celular aparece en <code>flutter devices</code> y ejecuta la aplicación:
+<pre>flutter run --release</pre></li>
+  <li>Para generar el instalador:
+<pre>flutter build apk --release --split-per-abi</pre>
+  El APK queda en <code>build/app/outputs/flutter-apk/app-arm64-v8a-release.apk</code>.</li>
+</ol>
+<p class="sin-sangria"><strong>Nota:</strong> el archivo <code>android/build.gradle.kts</code> ya incluye un ajuste que alinea la versión de Java del paquete <code>tflite_flutter</code>; sin ese ajuste la compilación falla con el error «Inconsistent JVM-target compatibility».</p>
+
+<h1>6. Configuración de la aplicación</h1>
+<p class="sin-sangria">Desde el menú → <strong>Ajustes</strong> se puede adaptar la aplicación a cada usuario (Tabla 2). Los cambios se guardan en el teléfono y el botón <strong>Restaurar valores</strong> vuelve a los valores iniciales.</p>
+<figure>
+  <p><span class="num">Tabla 2</span><br><span class="tit">Opciones de la pantalla Ajustes</span></p>
+  <table class="apa">
+    <thead><tr><th>Opción</th><th>Valor inicial</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td>Velocidad y tono de la voz</td><td>Pausada / medio</td><td>Ritmo de la voz tipo dictado</td></tr>
+      <tr><td>Estilo dictado y pausa</td><td>Activado, 350 ms</td><td>Habla por partes, con pausas cortas</td></tr>
+      <tr><td>Voz</td><td>Automática (español)</td><td>Elegir otra voz instalada en el teléfono</td></tr>
+      <tr><td>Sonidos de aviso y vibración</td><td>Activados</td><td>Tono y vibración al reconocer o sumar</td></tr>
+      <tr><td>Linterna automática</td><td>Activada</td><td>Enciende la linterna cuando hay poca luz</td></tr>
+      <tr><td>Seguridad para hablar</td><td>85 %</td><td>Confianza mínima para decir un valor</td></tr>
+      <tr><td>Confirmar con doble toque</td><td>Activado</td><td>Primer toque: escuchar el botón; segundo: abrirlo</td></tr>
+      <tr><td>Sumar automáticamente</td><td>Desactivado</td><td>En el Sumador, suma sin tocar la pantalla</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h1>7. Reentrenar o actualizar el modelo (opcional)</h1>
+<ol>
+  <li>Abre el notebook en Google Colab desde https://colab.research.google.com/github/AngelCaceresPari01/billetes-peru/blob/main/entrenamiento_billetes.ipynb (Figura 4).</li>
+  <li>Elige Entorno de ejecución → Cambiar tipo de entorno de ejecución → <strong>GPU T4</strong>.</li>
+  <li>Pulsa <strong>Ejecutar todo</strong>. El notebook descarga el dataset (unos 934 MB), entrena, evalúa y exporta el modelo en unos 35 minutos.</li>
+  <li>Descarga <code>soles.tflite</code> y <code>labels.txt</code>, ya sea desde el panel de archivos o quitando los comentarios de la última celda.</li>
+  <li>Reemplaza los archivos de <code>billetes_app/assets/modelo/</code> y vuelve a compilar.</li>
+</ol>
+<p class="sin-sangria">Para agregar billetes o monedas, crea carpetas con los nombres <code>b200</code>, <code>m010</code>, <code>m020</code>, <code>m050</code>, <code>m1</code>, <code>m2</code>, <code>m5</code>, <code>moneda_escudo</code> o <code>fondo</code>. La aplicación ya reconoce esos nombres y los activa sola si aparecen en <code>labels.txt</code>.</p>
+<figure>
+  <p><span class="num">Figura 4</span><br><span class="tit">Notebook de entrenamiento en Google Colab</span></p>
+  <img src="img/colab_notebook.jpg" alt="Notebook entrenamiento_billetes.ipynb abierto en Colab" style="width: 100%">
+</figure>
+
+<h1>8. Solución de problemas</h1>
+<figure>
+  <p><span class="num">Tabla 3</span><br><span class="tit">Problemas frecuentes y soluciones</span></p>
+  <table class="apa">
+    <thead><tr><th>Problema</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td>«No tengo permiso para usar la cámara»</td><td>Ajustes del teléfono → Aplicaciones → Billetes Perú → Permisos → Cámara → Permitir.</td></tr>
+      <tr><td>La aplicación no habla</td><td>Sube el volumen, instala la voz en español del motor de Google y usa «Probar voz» en Ajustes.</td></tr>
+      <tr><td>No reconoce el billete</td><td>Usa buena luz o la linterna, sostén el billete a unos 20 cm sin taparlo y prueba ambas caras. Si es necesario, baja «Seguridad para hablar».</td></tr>
+      <tr><td>No se puede instalar el APK</td><td>Permite orígenes desconocidos, libera espacio y confirma que el celular sea ARM64 con Android 7.0 o superior.</td></tr>
+      <tr><td><code>flutter doctor</code> pide licencias</td><td>Ejecuta <code>flutter doctor --android-licenses</code> y acepta todas.</td></tr>
+      <tr><td>El celular no aparece en <code>flutter devices</code></td><td>Usa un cable de datos, activa la depuración USB y acepta la autorización en el celular.</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h1>9. Contacto</h1>
+<p class="sin-sangria">Angel Raul Caceres Pari (acacerespar@unsa.edu.pe) y Francis Willian Ayamamani Añasco (fayamamani@unsa.edu.pe).</p>
+
+</body>
+</html>

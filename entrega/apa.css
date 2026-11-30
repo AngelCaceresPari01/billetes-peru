@@ -1,0 +1,47 @@
+/* Formato APA 7 (trabajo de estudiante): A4, márgenes de 2,54 cm, Times New Roman 12 pt,
+   doble espacio, sangría de 1,27 cm y número de página arriba a la derecha. */
+@page {
+  size: A4;
+  margin: 2.54cm;
+  @top-right { content: counter(page); font-family: "Times New Roman", Times, serif; font-size: 12pt; }
+}
+html { font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; }
+body { margin: 0; line-height: 2; }
+p { margin: 0; text-indent: 1.27cm; }
+.sin-sangria, figure p, td p, li p { text-indent: 0; }
+
+h1, h2, h3 { font-size: 12pt; margin: 0; break-after: avoid; }
+h1 { text-align: center; font-weight: bold; }            /* nivel 1 */
+h2 { text-align: left; font-weight: bold; }              /* nivel 2 */
+h3 { text-align: left; font-weight: bold; font-style: italic; } /* nivel 3 */
+.titulo-trabajo { text-align: center; font-weight: bold; }
+
+.portada { text-align: center; break-after: page; padding-top: 5.5em; }
+.portada .titulo { font-weight: bold; margin-bottom: 2em; }
+.salto { break-before: page; }
+
+ul, ol { margin: 0; padding-left: 2.2cm; }
+
+figure { margin: 0.6em 0 0.8em; break-inside: avoid; }
+figure .num { font-weight: bold; }
+figure .tit { font-style: italic; }
+figure img { display: block; margin: 0.3em auto 0.2em; max-width: 100%; }
+figure .par { display: flex; justify-content: center; gap: 0.8cm; }
+figure .par img { margin: 0.3em 0 0; }
+figure .nota { line-height: 1.5; }
+figure .nota em:first-child { font-style: italic; }
+
+table.apa { border-collapse: collapse; width: 100%; line-height: 1.4; margin: 0.3em 0 0.2em; }
+table.apa th, table.apa td { padding: 3pt 6pt; text-align: left; vertical-align: top; }
+table.apa thead th { border-top: 1px solid #000; border-bottom: 1px solid #000; font-weight: normal; }
+table.apa tbody tr:last-child td { border-bottom: 1px solid #000; }
+table.apa .num-col { text-align: center; }
+
+.referencias p { padding-left: 1.27cm; text-indent: -1.27cm; overflow-wrap: anywhere; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 10.5pt; }
+pre {
+  font-family: Consolas, "Courier New", monospace; font-size: 10pt; line-height: 1.45;
+  background: #f2f2f2; border: 1px solid #bbb; padding: 6pt 10pt; margin: 0.4em 0 0.6em;
+  white-space: pre-wrap; break-inside: avoid;
+}
+a { color: #000; text-decoration: none; }

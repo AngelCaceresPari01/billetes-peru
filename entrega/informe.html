@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe del proyecto final — Billetes Perú</title>
+<link rel="stylesheet" href="apa.css">
+</head>
+<body>
+
+<!-- Portada (APA 7, trabajo de estudiante) -->
+<section class="portada">
+  <p class="titulo sin-sangria">Billetes Perú: aplicación móvil accesible para el reconocimiento de billetes peruanos mediante aprendizaje profundo<br>Informe del proyecto final</p>
+  <p class="sin-sangria">Angel Raul Caceres Pari y Francis Willian Ayamamani Añasco</p>
+  <p class="sin-sangria">Escuela Profesional de Ingeniería de Sistemas, Universidad Nacional de San Agustín de Arequipa</p>
+  <p class="sin-sangria">Plataformas Emergentes</p>
+  <p class="sin-sangria">Ing. R. Fabrizio Calienes R.</p>
+  <p class="sin-sangria">29 de noviembre de 2026</p>
+</section>
+
+<p class="titulo-trabajo">Billetes Perú: aplicación móvil accesible para el reconocimiento de billetes peruanos mediante aprendizaje profundo</p>
+
+<p>Este informe describe el desarrollo de Billetes Perú, una aplicación móvil que reconoce billetes peruanos con la cámara del teléfono y anuncia su valor en voz alta, pensada para personas ciegas o con baja visión. El reconocimiento se realiza con un modelo de aprendizaje profundo que se ejecuta dentro del propio teléfono, por lo que la aplicación funciona sin conexión a internet. Se presentan la problemática, los objetivos, la metodología, el prototipo desarrollado y los resultados obtenidos.</p>
+
+<h1>Problemática y contexto</h1>
+
+<p>Al menos 2200 millones de personas en el mundo tienen alguna deficiencia visual o ceguera (World Health Organization, 2019). En el Perú, el Censo Nacional 2017 registró más de 3 millones de personas con alguna discapacidad, y la dificultad para ver fue la más frecuente, reportada por el 48,3&nbsp;% de ellas (Instituto Nacional de Estadística e Informática, 2019). Para este grupo, una tarea cotidiana como pagar o comprobar un vuelto depende de poder reconocer el valor de cada billete.</p>
+
+<p>Identificar los billetes peruanos sin ayuda es difícil por varias razones. Desde 2021 el Banco Central de Reserva del Perú emite una nueva familia de billetes con elementos táctiles mejorados (Banco Central de Reserva del Perú, 2021), pero esta circula junto con la familia anterior, de diseño distinto (Caytuiro-Silva et al., 2023). Además, el relieve se desgasta con el uso y los billetes suelen estar doblados. Las aplicaciones existentes tampoco resuelven el problema: Cash Reader, por ejemplo, solo reconoce en su versión gratuita las denominaciones más bajas de cada moneda (Perkins School for the Blind, s.f.). Como consecuencia, estas personas dependen de terceros al pagar y corren el riesgo de ser engañadas con el vuelto.</p>
+
+<h1>Objetivos</h1>
+<h2>Objetivo general</h2>
+<p>Desarrollar una aplicación móvil accesible que reconozca billetes peruanos con la cámara y anuncie su valor por voz, sin necesidad de internet.</p>
+<h2>Objetivos específicos</h2>
+<ol>
+  <li>Entrenar y evaluar un modelo ligero que clasifique los billetes de S/ 10, 20, 50 y 100, con métricas de exactitud y matriz de confusión.</li>
+  <li>Exportar el modelo a TensorFlow Lite para ejecutarlo dentro del teléfono.</li>
+  <li>Diseñar una salida por voz clara, con tonos y vibración, que evite anunciar valores dudosos.</li>
+  <li>Implementar en Flutter funciones de uso diario: sumador con vuelto, historial, cuentas y ajustes de accesibilidad.</li>
+</ol>
+
+<h1>Fundamentos</h1>
+<p>El <em>aprendizaje por transferencia</em> reutiliza una red neuronal entrenada en una tarea general para resolver otra específica, entrenando solo sus últimas capas (Yosinski et al., 2014). Se eligió MobileNetV3-Small, una red convolucional diseñada para teléfonos que ofrece buena precisión con poco cómputo (Howard et al., 2019). Para ejecutarla en el dispositivo se usó TensorFlow Lite, ahora llamado LiteRT (Google, s.f.-b), con cuantización de los pesos a 8 bits, lo que reduce el tamaño del modelo casi cuatro veces. La aplicación se desarrolló con Flutter, que permite un solo código para Android e iOS (Google, s.f.-a), siguiendo las pautas de accesibilidad WCAG 2.2 en contraste, tamaño de botones y compatibilidad con lectores de pantalla (World Wide Web Consortium, 2023).</p>
+
+<h1>Metodología</h1>
+<h2>Conjunto de datos</h2>
+<p>Se usó el conjunto público <em>Peruvian Banknotes</em> (Caytuiro-Silva et al., 2023), con 9315 fotografías tomadas con celulares de las dos familias de billetes, por ambas caras. Sus 16 clases se agruparon en cuatro, una por valor. Como la carpeta de prueba original no tiene etiquetas, la carpeta de validación se dividió en dos mitades: una para validación y otra para prueba (Tabla 1).</p>
+
+<figure>
+  <p><span class="num">Tabla 1</span><br><span class="tit">Distribución de imágenes por clase</span></p>
+  <table class="apa">
+    <thead><tr><th>Billete</th><th class="num-col">Entrenamiento</th><th class="num-col">Validación</th><th class="num-col">Prueba</th></tr></thead>
+    <tbody>
+      <tr><td>S/ 10</td><td class="num-col">1106</td><td class="num-col">331</td><td class="num-col">316</td></tr>
+      <tr><td>S/ 20</td><td class="num-col">1281</td><td class="num-col">392</td><td class="num-col">383</td></tr>
+      <tr><td>S/ 50</td><td class="num-col">2307</td><td class="num-col">354</td><td class="num-col">360</td></tr>
+      <tr><td>S/ 100</td><td class="num-col">1874</td><td class="num-col">172</td><td class="num-col">178</td></tr>
+      <tr><td>Total</td><td class="num-col">6568</td><td class="num-col">1249</td><td class="num-col">1237</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>Entrenamiento del modelo</h2>
+<p>El modelo se entrenó en Google Colab con una GPU NVIDIA T4, en dos fases: primero solo la capa final, durante 12 épocas, y luego un ajuste fino de toda la red, durante 10 épocas. Las imágenes se recortaron a 224 × 224 píxeles y se aplicaron rotaciones, zoom y cambios de brillo y contraste para simular distintas condiciones. El entrenamiento tomó unos 30 minutos (Figura 1). El modelo final se exportó a TensorFlow Lite y pesa 1,13 MB.</p>
+
+<figure>
+  <p><span class="num">Figura 1</span><br><span class="tit">Entrenamiento del modelo en Google Colab</span></p>
+  <img src="img/colab_entrenamiento.jpg" alt="Registro de las épocas de ajuste fino y curvas de entrenamiento en Colab" style="width: 100%">
+  <p class="nota"><em>Nota.</em> Registro del ajuste fino: la exactitud de validación llega a 98,1&nbsp;% en la época 10.</p>
+</figure>
+
+<h2>Diseño de la aplicación</h2>
+<p>La Figura 2 muestra la arquitectura. La cámara entrega cuadros que se recortan y reducen a 224 × 224 píxeles; el modelo los clasifica en un hilo separado y un estabilizador decide cuándo hablar: solo si la misma clase aparece en 4 de los últimos 5 cuadros con una confianza de al menos 85&nbsp;%. El resultado se anuncia con voz pausada tipo dictado, un tono y vibración. Las cuentas, el historial y los ajustes se guardan solo en el teléfono, y las contraseñas se almacenan cifradas con SHA-256.</p>
+
+<figure>
+  <p><span class="num">Figura 2</span><br><span class="tit">Arquitectura de la aplicación</span></p>
+  <svg viewBox="0 0 644 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="12">
+    <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <g stroke="#000" fill="none">
+      <rect x="2" y="15" width="116" height="72" rx="6" fill="#e8eef9"/>
+      <rect x="133" y="15" width="116" height="72" rx="6" fill="#f2f2f2"/>
+      <rect x="264" y="15" width="116" height="72" rx="6" fill="#fdebd3"/>
+      <rect x="395" y="15" width="116" height="72" rx="6" fill="#f2f2f2"/>
+      <rect x="526" y="15" width="116" height="72" rx="6" fill="#e3f4e3"/>
+      <path d="M118,51 H131" marker-end="url(#f)"/><path d="M249,51 H262" marker-end="url(#f)"/>
+      <path d="M380,51 H393" marker-end="url(#f)"/><path d="M511,51 H524" marker-end="url(#f)"/>
+      <rect x="2" y="135" width="509" height="60" rx="6" fill="#fff8cc"/>
+      <rect x="526" y="135" width="116" height="60" rx="6" fill="#f2f2f2"/>
+      <path d="M453,87 V133" marker-end="url(#f)"/>
+      <path d="M511,165 H524" marker-end="url(#f)"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="60" y="42" font-weight="bold">Cámara</text><text x="60" y="61">cuadros de video</text>
+      <text x="191" y="42" font-weight="bold">Preprocesamiento</text><text x="191" y="61">recorte central</text><text x="191" y="77">224 × 224 píxeles</text>
+      <text x="322" y="42" font-weight="bold">Modelo TFLite</text><text x="322" y="61">MobileNetV3-Small</text><text x="322" y="77">1,13 MB</text>
+      <text x="453" y="42" font-weight="bold">Estabilizador</text><text x="453" y="61">4 de 5 cuadros</text><text x="453" y="77">confianza ≥ 85 %</text>
+      <text x="584" y="42" font-weight="bold">Salida</text><text x="584" y="61">voz tipo dictado,</text><text x="584" y="77">tono y vibración</text>
+      <text x="256" y="160" font-weight="bold">Pantallas de la aplicación (Flutter)</text>
+      <text x="256" y="180">Inicio de sesión · Menú · Reconocer · Sumador · Historial · Ajustes · Ayuda</text>
+      <text x="584" y="160" font-weight="bold">Almacenamiento</text><text x="584" y="180">local cifrado</text>
+      <text x="322" y="232">Todo el procesamiento ocurre en el teléfono, sin conexión a internet.</text>
+    </g>
+  </svg>
+</figure>
+
+<p>Las principales herramientas fueron TensorFlow 2.21 y Keras 3 en Colab para el modelo; Flutter 3.44 con los paquetes <code>camera</code>, <code>tflite_flutter</code> y <code>flutter_tts</code> para la aplicación; y Git y GitHub para el control de versiones (Caceres Pari &amp; Ayamamani Añasco, 2026).</p>
+
+<h1>Desarrollo del prototipo</h1>
+<p>El prototipo tiene siete pantallas. <em>Iniciar sesión</em> permite crear una cuenta local o entrar como invitado. El <em>menú</em> muestra seis botones grandes en amarillo sobre negro; sin lector de pantalla, el primer toque dice qué hace el botón y el segundo lo abre. <em>Reconocer</em> anuncia el billete cuando está seguro y repite el último valor al tocar la pantalla. El <em>Sumador</em> acumula billetes y, si se indica un monto a pagar, dice cuánto falta o el vuelto. Completan la aplicación el <em>Historial</em>, los <em>Ajustes</em> (velocidad y tipo de voz, sonidos, vibración, linterna automática y nivel de confianza) y una <em>Ayuda</em> hablada. La Figura 3 muestra la aplicación funcionando en un teléfono Android.</p>
+
+<figure>
+  <p><span class="num">Figura 3</span><br><span class="tit">Aplicación en un teléfono Android</span></p>
+  <div class="par">
+    <img src="img/menu_principal.jpg" alt="Menú principal con seis botones grandes" style="width: 5.2cm">
+    <img src="img/reconocer_billete_20.jpg" alt="Pantalla Reconocer mostrando S/ 20" style="width: 5.2cm">
+  </div>
+  <p class="nota"><em>Nota.</em> A la izquierda, el menú principal; a la derecha, el reconocimiento de un billete de S/ 20 de la familia antigua, doblado y sobre un fondo con estampado.</p>
+</figure>
+
+<h1>Resultados</h1>
+<p>El modelo cuantizado alcanzó una exactitud de 96,9&nbsp;% y un F1 promedio de 0,969 en las 1237 imágenes de prueba (Tabla 2). El billete de S/ 10 fue el más difícil: se confundió algunas veces con S/ 20 y S/ 50 (Figura 4). Con el umbral de confianza de 85&nbsp;%, la aplicación habla en el 94,3&nbsp;% de los casos y solo el 0,77&nbsp;% de sus anuncios son erróneos; en los casos dudosos prefiere quedarse callada. El instalador para Android pesa 27 MB y el prototipo se verificó en un teléfono real.</p>
+
+<figure>
+  <p><span class="num">Tabla 2</span><br><span class="tit">Métricas del modelo en el conjunto de prueba</span></p>
+  <table class="apa">
+    <thead><tr><th>Billete</th><th class="num-col">Precisión</th><th class="num-col">Exhaustividad</th><th class="num-col">F1</th><th class="num-col">Imágenes</th></tr></thead>
+    <tbody>
+      <tr><td>S/ 10</td><td class="num-col">98,7 %</td><td class="num-col">92,7 %</td><td class="num-col">95,6 %</td><td class="num-col">316</td></tr>
+      <tr><td>S/ 20</td><td class="num-col">95,7 %</td><td class="num-col">99,2 %</td><td class="num-col">97,4 %</td><td class="num-col">383</td></tr>
+      <tr><td>S/ 50</td><td class="num-col">96,0 %</td><td class="num-col">99,2 %</td><td class="num-col">97,5 %</td><td class="num-col">360</td></tr>
+      <tr><td>S/ 100</td><td class="num-col">98,8 %</td><td class="num-col">94,9 %</td><td class="num-col">96,9 %</td><td class="num-col">178</td></tr>
+      <tr><td>Promedio</td><td class="num-col">97,3 %</td><td class="num-col">96,5 %</td><td class="num-col">96,9 %</td><td class="num-col">1237</td></tr>
+    </tbody>
+  </table>
+  <p class="nota"><em>Nota.</em> Exactitud global: 96,9&nbsp;%. Evaluación del archivo <code>.tflite</code> final, el mismo que usa la aplicación.</p>
+</figure>
+
+<figure>
+  <p><span class="num">Figura 4</span><br><span class="tit">Matriz de confusión en el conjunto de prueba</span></p>
+  <img src="img/cm_test.png" alt="Matriz de confusión con la diagonal dominante" style="width: 9cm">
+  <p class="nota"><em>Nota.</em> Filas: billete real; columnas: billete predicho (b10 = S/ 10, b100 = S/ 100, b20 = S/ 20, b50 = S/ 50).</p>
+</figure>
+
+<h1>Conclusiones y recomendaciones</h1>
+<p>Se desarrolló una aplicación móvil accesible que reconoce billetes peruanos sin internet y anuncia su valor por voz, con lo que se cumplió el objetivo general. Un modelo de solo 1,13 MB alcanzó 96,9&nbsp;% de exactitud, y el umbral de confianza mantuvo los anuncios erróneos por debajo del 1&nbsp;%. La aplicación integra además funciones de uso diario, como el sumador con vuelto, que le dan más autonomía al usuario.</p>
+<p>Como limitaciones, el modelo aún no reconoce el billete de S/ 200 ni las monedas, no tiene una clase para «ningún billete» y no detecta billetes falsos. Se recomienda ampliar el conjunto de datos con esas clases, evaluar el modelo con fotos propias tomadas bajo distintas iluminaciones y realizar pruebas con usuarios con discapacidad visual antes de su uso cotidiano.</p>
+
+<section class="salto referencias">
+  <h1>Referencias</h1>
+  <p>Banco Central de Reserva del Perú. (2021). <em>Revista Moneda</em> (N.° 187). https://www.bcrp.gob.pe/docs/Publicaciones/Revista-Moneda/moneda-187/moneda-187-10.pdf</p>
+  <p>Caceres Pari, A. R., &amp; Ayamamani Añasco, F. W. (2026). <em>Billetes Perú</em> [Código fuente]. GitHub. https://github.com/AngelCaceresPari01/billetes-peru</p>
+  <p>Caytuiro-Silva, N. E., Peña-Alejandro, J. M., Castro-Gutierrez, E. G., Sulla-Torres, J., &amp; Maraza-Quispe, B. (2023). Annotated Peruvian banknote dataset for currency recognition and classification. <em>Data in Brief, 51</em>, Artículo 109715. https://doi.org/10.1016/j.dib.2023.109715</p>
+  <p>Google. (s.f.-a). <em>Flutter documentation</em>. https://docs.flutter.dev/</p>
+  <p>Google. (s.f.-b). <em>LiteRT overview</em>. https://ai.google.dev/edge/litert</p>
+  <p>Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., Wang, W., Zhu, Y., Pang, R., Vasudevan, V., Le, Q. V., &amp; Adam, H. (2019). Searching for MobileNetV3. En <em>Proceedings of the IEEE/CVF International Conference on Computer Vision</em> (pp. 1314–1324). IEEE.</p>
+  <p>Instituto Nacional de Estadística e Informática. (2019). <em>Perú: Perfil sociodemográfico de la población con discapacidad, 2017</em>. INEI.</p>
+  <p>Perkins School for the Blind. (s.f.). <em>Cash Reader</em>. https://www.perkins.org/resource/cash-reader/</p>
+  <p>World Health Organization. (2019). <em>World report on vision</em>.</p>
+  <p>World Wide Web Consortium. (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>. https://www.w3.org/TR/WCAG22/</p>
+  <p>Yosinski, J., Clune, J., Bengio, Y., &amp; Lipson, H. (2014). How transferable are features in deep neural networks? <em>Advances in Neural Information Processing Systems, 27</em>, 3320–3328.</p>
+</section>
+
+<section class="salto">
+  <h1>Apéndice</h1>
+  <h1>Entregables y enlaces del proyecto</h1>
+  <figure>
+    <p><span class="num">Tabla A1</span><br><span class="tit">Entregables del proyecto final</span></p>
+    <table class="apa">
+      <thead><tr><th>Entregable</th><th>Ubicación</th></tr></thead>
+      <tbody>
+        <tr><td>Repositorio GitHub</td><td>https://github.com/AngelCaceresPari01/billetes-peru</td></tr>
+        <tr><td>Instalador Android (APK)</td><td>Carpeta <code>apk/</code> del repositorio</td></tr>
+        <tr><td>Código fuente completo</td><td>Archivo <code>3_Codigo_Fuente_Billetes_Peru.zip</code></td></tr>
+        <tr><td>Manual de instalación</td><td>Archivo <code>2_Manual_Instalacion_Billetes_Peru.pdf</code></td></tr>
+        <tr><td>Artículo (formato IEEE)</td><td>Archivo <code>5_Articulo_IEEE_Billetes_Peru.pdf</code></td></tr>
+        <tr><td>Notebook de entrenamiento</td><td><code>entrenamiento_billetes.ipynb</code> en el repositorio</td></tr>
+      </tbody>
+    </table>
+  </figure>
+  <figure>
+    <p><span class="num">Figura A1</span><br><span class="tit">Repositorio del proyecto en GitHub</span></p>
+    <img src="img/github_repo.jpg" alt="Página principal del repositorio billetes-peru en GitHub" style="width: 100%">
+  </figure>
+</section>
+
+</body>
+</html>

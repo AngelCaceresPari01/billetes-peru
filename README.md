@@ -38,7 +38,20 @@ billetes_app/                  App Flutter (Android e iOS) — ver billetes_app/
 entrenamiento_billetes.ipynb   Notebook de Google Colab: descarga el dataset, entrena, evalúa y exporta el modelo
 modelo_v1/                     soles.tflite, labels.txt, curvas y matrices de confusión
 articulo_ieee/                 Artículo en formato IEEE (LaTeX + PDF)
+docs/                          Informe, manual, artefactos de análisis y diseño, diapositivas y guion del video
+entrega/                       Fuentes HTML de los documentos y generador de las diapositivas
 ```
+
+## Documentos
+
+| Documento | Archivo |
+|---|---|
+| Artículo (IEEE) | [`articulo_ieee/Articulo_IEEE_Billetes_Peru.pdf`](articulo_ieee/Articulo_IEEE_Billetes_Peru.pdf) |
+| Artefactos de análisis y diseño (requisitos, casos de uso, riesgos, trazabilidad, diagramas, pruebas) | [`docs/Artefactos_Analisis_Diseno.pdf`](docs/Artefactos_Analisis_Diseno.pdf) |
+| Diapositivas de la Feria de Proyectos 2026 | [`docs/Diapositivas_Feria2026.pptx`](docs/Diapositivas_Feria2026.pptx) |
+| Guion del video (7 min) | [`docs/Guion_video_7min.pdf`](docs/Guion_video_7min.pdf) |
+| Informe (APA) | [`docs/Informe.pdf`](docs/Informe.pdf) |
+| Manual de instalación | [`docs/Manual_Instalacion.pdf`](docs/Manual_Instalacion.pdf) |
 
 ## Cómo usarlo
 

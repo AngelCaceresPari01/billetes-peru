@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Artefactos de análisis y diseño — Billetes Perú</title>
+<link rel="stylesheet" href="apa.css">
+<style>
+  body { line-height: 1.5; }
+  h1 { margin-top: 0.7em; }
+  h2 { margin-top: 0.5em; }
+  p + p { margin-top: 0.25em; }
+  ol, ul { margin: 0.2em 0 0.4em; }
+  table.apa { font-size: 10.5pt; line-height: 1.3; }
+  table.apa td, table.apa th { padding: 2.5pt 5pt; }
+  .gantt td { text-align: center; padding: 2pt 0; }
+  .gantt td.f { text-align: left; padding-left: 4pt; }
+  .gantt td.x { background: #2f5d9b; }
+  .ok { color: #1b6e20; font-weight: bold; }
+  .pend { color: #8a5a00; font-weight: bold; }
+  table.apa td:first-child { white-space: nowrap; }
+  svg text { font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <p class="titulo sin-sangria">Billetes Perú<br>Documento de artefactos de análisis y diseño</p>
+  <p class="sin-sangria">Angel Raul Caceres Pari y Francis Willian Ayamamani Añasco</p>
+  <p class="sin-sangria">Escuela Profesional de Ingeniería de Sistemas, Universidad Nacional de San Agustín de Arequipa</p>
+  <p class="sin-sangria">Plataformas Emergentes — Feria de Proyectos 2026, Categoría III (Avanzado)</p>
+  <p class="sin-sangria">Asesor: Ing. R. Fabrizio Calienes R.</p>
+  <p class="sin-sangria">30 de noviembre de 2026</p>
+  <p class="sin-sangria" style="margin-top: 3em"><strong>Repositorio:</strong> https://github.com/AngelCaceresPari01/billetes-peru</p>
+</section>
+
+<h1>1. Propósito del documento</h1>
+<p>Este documento reúne los artefactos de análisis y diseño de Billetes Perú, una aplicación móvil que reconoce billetes peruanos con la cámara y anuncia su valor por voz a personas con discapacidad visual. Complementa el artículo en formato IEEE y sigue el orden de la rúbrica de la Categoría III: metodología y alcance (sección 2), artefactos de análisis (sección 3), artefactos de diseño (sección 4), pruebas y métricas (sección 5) y usabilidad del prototipo (sección 6).</p>
+
+<h1>2. Metodología, alcance y planificación</h1>
+<h2>2.1 Metodología</h2>
+<p>Se combinaron dos metodologías: <strong>CRISP-DM</strong> para el componente de aprendizaje automático (comprensión del problema y de los datos, preparación, modelado, evaluación y despliegue) y <strong>prototipado incremental</strong> para la aplicación, con tres incrementos funcionales. La Tabla 1 documenta las siete fases, sus actividades y los artefactos que produjo cada una.</p>
+<figure>
+  <p><span class="num">Tabla 1</span><br><span class="tit">Fases del proyecto, actividades y artefactos</span></p>
+  <table class="apa">
+    <thead><tr><th>Fase</th><th>Actividades principales</th><th>Artefactos producidos</th></tr></thead>
+    <tbody>
+      <tr><td>F1. Análisis del problema</td><td>Revisión de estadísticas y antecedentes, comparación con aplicaciones existentes, revisión de normas de accesibilidad</td><td>Árbol de problemas, perfiles de usuario, catálogo de requisitos, riesgos</td></tr>
+      <tr><td>F2. Comprensión y preparación de datos</td><td>Análisis del dataset <em>Peruvian Banknotes</em>, agrupación de 16 clases en 4, particiones</td><td>Tabla de distribución de datos, notebook (celdas 1 y 2)</td></tr>
+      <tr><td>F3. Modelado y evaluación</td><td>Transferencia de aprendizaje con MobileNetV3-Small en dos fases, evaluación y cuantización</td><td><code>soles.tflite</code>, curvas, matrices de confusión, reporte de métricas</td></tr>
+      <tr><td>F4. Diseño del sistema</td><td>Arquitectura por capas, clases, secuencias, navegación e interfaz accesible</td><td>Diagramas de la sección 4, modelo de datos</td></tr>
+      <tr><td>F5. Implementación incremental</td><td>I1: cámara, modelo y voz. I2: sumador e historial. I3: cuentas, ajustes y ayuda</td><td>Código Flutter (2242 líneas en 19 archivos), APK</td></tr>
+      <tr><td>F6. Pruebas</td><td>Pruebas unitarias, análisis estático, evaluación del modelo, pruebas funcionales en el dispositivo</td><td>Casos de prueba y resultados (sección 5)</td></tr>
+      <tr><td>F7. Despliegue y documentación</td><td>Generación del APK, repositorio GitHub, artículo, manual y diapositivas</td><td>Repositorio público, APK v1.0, documentos de entrega</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>2.2 Alcance</h2>
+<p class="sin-sangria"><strong>Incluye:</strong> reconocimiento sin conexión de billetes de S/ 10, 20, 50 y 100 (familias antigua y nueva, ambas caras); anuncio por voz, tono y vibración; sumador con monto a pagar y vuelto; historial; cuentas locales y modo invitado; ajustes de accesibilidad; ayuda hablada; versión Android (APK).</p>
+<p class="sin-sangria"><strong>No incluye (trabajo futuro):</strong> billete de S/ 200 y monedas, clase «sin billete», detección de billetes falsos, sincronización de cuentas en la nube, publicación en tiendas de aplicaciones y versión iOS probada en un equipo real.</p>
+<p class="sin-sangria"><strong>Recursos:</strong> equipo de dos estudiantes y un docente asesor; laptop con Windows y un teléfono Android; Google Colab con GPU T4, Flutter, Android Studio, GitHub y Overleaf, todos de uso gratuito; dataset público con licencia CC BY 4.0. Costo de licencias: S/ 0.</p>
+
+<h2>2.3 Cronograma estimado</h2>
+<figure>
+  <p><span class="num">Tabla 2</span><br><span class="tit">Cronograma por semanas del semestre 2026-B (estimado)</span></p>
+  <table class="apa gantt">
+    <thead><tr><th>Fase</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th><th>S7</th><th>S8</th><th>S9</th><th>S10</th><th>S11</th><th>S12</th></tr></thead>
+    <tbody>
+      <tr><td class="f">F1. Análisis</td><td class="x"></td><td class="x"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="f">F2. Datos</td><td></td><td></td><td class="x"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="f">F3. Modelado</td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="f">F4. Diseño</td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="f">F5. Implementación</td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td></td><td></td><td></td></tr>
+      <tr><td class="f">F6. Pruebas</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td></td><td></td></tr>
+      <tr><td class="f">F7. Despliegue y doc.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td></tr>
+    </tbody>
+  </table>
+  <p class="nota"><em>Nota.</em> Cronograma de referencia; la exposición en la Feria de Proyectos es el 11 de diciembre de 2026.</p>
+</figure>
+
+<h1>3. Artefactos de análisis</h1>
+<h2>3.1 Elicitación de requisitos</h2>
+<p>Los requisitos se obtuvieron con cuatro técnicas: análisis documental de estadísticas (OMS, INEI) y del dataset; comparación con soluciones existentes (Cash Reader y sistemas basados en YOLO); revisión de normas (pautas WCAG 2.2 y Ley N.° 29973, Ley General de la Persona con Discapacidad); y la construcción de perfiles de usuario a partir de esa revisión (Tabla 3).</p>
+<figure>
+  <p><span class="num">Tabla 3</span><br><span class="tit">Perfiles de usuario</span></p>
+  <table class="apa">
+    <thead><tr><th>Perfil</th><th>Características</th><th>Necesidad principal</th></tr></thead>
+    <tbody>
+      <tr><td>P1. Persona ciega</td><td>Usa TalkBack o VoiceOver; no ve la pantalla</td><td>Que la app hable sola y funcione con los gestos del lector</td></tr>
+      <tr><td>P2. Persona con baja visión</td><td>Ve formas y colores fuertes; no siempre usa lector de pantalla</td><td>Alto contraste, letras grandes y confirmación hablada</td></tr>
+      <tr><td>P3. Familiar o acompañante</td><td>Ayuda a instalar y configurar la app</td><td>Configuración simple e instrucciones claras</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>3.2 Catálogo de requisitos</h2>
+<figure>
+  <p><span class="num">Tabla 4</span><br><span class="tit">Requisitos funcionales (prioridad MoSCoW)</span></p>
+  <table class="apa">
+    <thead><tr><th>ID</th><th>Requisito</th><th>Prioridad</th><th>Criterio de aceptación</th></tr></thead>
+    <tbody>
+      <tr><td>RF-01</td><td>Reconocer en tiempo real el billete con la cámara trasera</td><td>Debe</td><td>Exactitud ≥ 95&nbsp;% en el conjunto de prueba</td></tr>
+      <tr><td>RF-02</td><td>Anunciar el valor por voz tipo dictado, con tono y vibración</td><td>Debe</td><td>Frase en palabras: «Billete de cincuenta soles»</td></tr>
+      <tr><td>RF-03</td><td>Callar si la confianza es menor al umbral</td><td>Debe</td><td>Error en los anuncios &lt; 1&nbsp;%</td></tr>
+      <tr><td>RF-04</td><td>Sumar billetes, deshacer, reiniciar y decir el total</td><td>Debería</td><td>El total coincide con la suma de los billetes</td></tr>
+      <tr><td>RF-05</td><td>Calcular lo que falta o el vuelto de un monto a pagar</td><td>Debería</td><td>Anuncia faltante, monto exacto o vuelto</td></tr>
+      <tr><td>RF-06</td><td>Guardar y leer el historial por usuario</td><td>Podría</td><td>Muestra fecha, billete y modo de cada registro</td></tr>
+      <tr><td>RF-07</td><td>Registrar cuentas, iniciar sesión, entrar como invitado y cerrar sesión</td><td>Debería</td><td>Rechaza contraseñas incorrectas; recuerda la sesión</td></tr>
+      <tr><td>RF-08</td><td>Ajustar voz, sonidos, vibración, linterna, umbral y modo de toque</td><td>Debería</td><td>Los cambios se aplican y se guardan</td></tr>
+      <tr><td>RF-09</td><td>Ofrecer ayuda hablada</td><td>Debería</td><td>Lee las instrucciones y lo que reconoce el modelo</td></tr>
+      <tr><td>RF-10</td><td>Encender la linterna manualmente o con poca luz</td><td>Podría</td><td>Se enciende y la app lo anuncia</td></tr>
+    </tbody>
+  </table>
+</figure>
+<figure>
+  <p><span class="num">Tabla 5</span><br><span class="tit">Requisitos no funcionales (atributos de calidad)</span></p>
+  <table class="apa">
+    <thead><tr><th>ID</th><th>Atributo</th><th>Requisito</th><th>Métrica o verificación</th></tr></thead>
+    <tbody>
+      <tr><td>RNF-01</td><td>Disponibilidad</td><td>Funcionar sin internet</td><td>Inferencia en el dispositivo</td></tr>
+      <tr><td>RNF-02</td><td>Accesibilidad</td><td>Usable con y sin lector de pantalla</td><td>Contraste ≥ 7:1; botones ≥ 48 dp; etiquetas semánticas</td></tr>
+      <tr><td>RNF-03</td><td>Eficiencia</td><td>Modelo y app livianos</td><td>Modelo ≤ 5 MB; APK ≤ 50 MB</td></tr>
+      <tr><td>RNF-04</td><td>Seguridad y privacidad</td><td>No enviar imágenes; proteger contraseñas</td><td>Sin red; SHA-256 con sal de 16 bytes</td></tr>
+      <tr><td>RNF-05</td><td>Portabilidad</td><td>Un código para Android e iOS</td><td>Flutter; Android 7.0 o superior</td></tr>
+      <tr><td>RNF-06</td><td>Mantenibilidad</td><td>Código por capas y probado</td><td>0 problemas en el análisis estático; pruebas unitarias</td></tr>
+      <tr><td>RNF-07</td><td>Confiabilidad</td><td>Preferir el silencio a un anuncio dudoso</td><td>Umbral de 0,85 y votación de 4 de 5 cuadros</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>3.3 Casos de uso</h2>
+<figure>
+  <p><span class="num">Figura 1</span><br><span class="tit">Diagrama de casos de uso</span></p>
+  <svg viewBox="0 0 640 335" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="12">
+    <g stroke="#000" fill="none" stroke-width="1.2">
+      <circle cx="55" cy="140" r="12"/><path d="M55,152 V190 M30,165 H80 M55,190 L35,220 M55,190 L75,220"/>
+      <rect x="140" y="8" width="495" height="322" rx="4"/>
+      <ellipse cx="300" cy="40" rx="115" ry="15"/><ellipse cx="300" cy="78" rx="115" ry="15"/>
+      <ellipse cx="300" cy="116" rx="115" ry="15"/><ellipse cx="300" cy="154" rx="115" ry="15"/>
+      <ellipse cx="300" cy="192" rx="115" ry="15"/><ellipse cx="300" cy="230" rx="115" ry="15"/>
+      <ellipse cx="300" cy="268" rx="115" ry="15"/><ellipse cx="300" cy="306" rx="115" ry="15"/>
+      <ellipse cx="530" cy="78" rx="90" ry="15"/>
+      <path d="M78,170 L185,40 M78,170 L185,78 M78,170 L185,116 M78,170 L185,154 M78,170 L185,192 M78,170 L185,230 M78,170 L185,268 M78,170 L185,306"/>
+      <path d="M440,78 H417" stroke-dasharray="5,3"/><path d="M417,78 l8,-4 M417,78 l8,4"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="55" y="240">Usuario con</text><text x="55" y="254">discapacidad visual</text>
+      <text x="385" y="24" font-weight="bold" font-size="12">Billetes Perú</text>
+      <text x="300" y="44">CU-01 Reconocer billete</text>
+      <text x="300" y="82">CU-02 Sumar billetes</text>
+      <text x="300" y="120">CU-04 Consultar historial</text>
+      <text x="300" y="158">CU-05 Configurar ajustes</text>
+      <text x="300" y="196">CU-06 Escuchar ayuda</text>
+      <text x="300" y="234">CU-07 Registrarse</text>
+      <text x="300" y="272">CU-08 Iniciar sesión / invitado</text>
+      <text x="300" y="310">CU-09 Cerrar sesión</text>
+      <text x="530" y="82">CU-03 Calcular vuelto</text>
+      <text x="428" y="68" font-size="10">«extend»</text>
+    </g>
+  </svg>
+</figure>
+<figure>
+  <p><span class="num">Tabla 6</span><br><span class="tit">Especificación del caso de uso CU-01 Reconocer billete</span></p>
+  <table class="apa">
+    <tbody>
+      <tr><td><strong>Actor</strong></td><td>Usuario con discapacidad visual</td></tr>
+      <tr><td><strong>Precondición</strong></td><td>Sesión iniciada (o invitado) y permiso de cámara concedido</td></tr>
+      <tr><td><strong>Flujo principal</strong></td><td>1. El usuario abre Reconocer y la app dicta las instrucciones. 2. El usuario apunta la cámara al billete. 3. La app analiza un cuadro cada 150 ms. 4. Si la misma clase aparece en 4 de 5 cuadros con confianza ≥ 0,85, suena un tono, vibra y dicta el valor. 5. Se guarda el registro en el historial.</td></tr>
+      <tr><td><strong>Flujos alternos</strong></td><td>A1. Poca luz: enciende la linterna y lo anuncia. A2. Ocho segundos sin reconocer: da consejos para acercar el billete. A3. Confianza baja: no habla. A4. Permiso de cámara denegado: explica cómo activarlo. A5. El usuario toca la pantalla: repite el último valor.</td></tr>
+      <tr><td><strong>Postcondición</strong></td><td>El usuario conoce el valor y el registro queda en su historial</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>3.4 Riesgos de los requisitos</h2>
+<figure>
+  <p><span class="num">Tabla 7</span><br><span class="tit">Riesgos identificados y mitigación</span></p>
+  <table class="apa">
+    <thead><tr><th>ID</th><th>Riesgo</th><th>Prob.</th><th>Impacto</th><th>Mitigación aplicada</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>Poca luz o contraluz reduce la precisión (RF-01)</td><td>Alta</td><td>Alto</td><td>Aumentos de brillo y contraste; linterna automática; umbral</td></tr>
+      <tr><td>R2</td><td>Billetes doblados o gastados (RF-01)</td><td>Media</td><td>Alto</td><td>Dataset con billetes doblados; rotación libre en el entrenamiento</td></tr>
+      <tr><td>R3</td><td>Anuncios falsos sin billete en la imagen (RF-03)</td><td>Alta</td><td>Alto</td><td>Votación de 4 de 5 cuadros y umbral; clase «fondo» en la siguiente versión</td></tr>
+      <tr><td>R4</td><td>El teléfono no tiene voz en español (RF-02)</td><td>Media</td><td>Alto</td><td>Elección automática del idioma; selector de voz; instrucciones en el manual</td></tr>
+      <tr><td>R5</td><td>Dificultad para llenar formularios (RF-07)</td><td>Media</td><td>Medio</td><td>Modo invitado; campos con etiquetas para lectores de pantalla</td></tr>
+      <tr><td>R6</td><td>Teléfonos de gama baja (RNF-03)</td><td>Media</td><td>Medio</td><td>Modelo cuantizado de 1,13 MB; inferencia en un hilo aparte</td></tr>
+      <tr><td>R7</td><td>Nuevas denominaciones o monedas (RF-01)</td><td>Alta</td><td>Medio</td><td>Las clases se leen de <code>labels.txt</code>; la app ya conoce las etiquetas futuras</td></tr>
+      <tr><td>R8</td><td>El usuario espera detectar billetes falsos</td><td>Media</td><td>Medio</td><td>Se aclara en la Ayuda y en la documentación</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h2>3.5 Matriz de trazabilidad</h2>
+<figure>
+  <p><span class="num">Tabla 8</span><br><span class="tit">Trazabilidad de requisitos a casos de uso, componentes y pruebas</span></p>
+  <table class="apa">
+    <thead><tr><th>Requisito</th><th>Caso de uso</th><th>Componentes (<code>lib/</code>)</th><th>Pruebas</th></tr></thead>
+    <tbody>
+      <tr><td>RF-01</td><td>CU-01</td><td><code>detector_camara</code>, <code>clasificador</code>, <code>reconocer</code></td><td>EV-01, CP-03</td></tr>
+      <tr><td>RF-02</td><td>CU-01</td><td><code>voz</code>, <code>montos</code>, <code>denominaciones</code></td><td>PU-01, PU-03, CP-03</td></tr>
+      <tr><td>RF-03</td><td>CU-01</td><td><code>detector_camara</code> (estabilizador)</td><td>EV-02, EV-03</td></tr>
+      <tr><td>RF-04</td><td>CU-02</td><td><code>sumador</code></td><td>CP-05</td></tr>
+      <tr><td>RF-05</td><td>CU-03</td><td><code>sumador</code>, <code>montos</code></td><td>PU-02, CP-06</td></tr>
+      <tr><td>RF-06</td><td>CU-04</td><td><code>servicios/historial</code>, <code>pantallas/historial</code></td><td>CP-07</td></tr>
+      <tr><td>RF-07</td><td>CU-07, CU-08, CU-09</td><td><code>cuentas</code>, <code>login</code>, <code>registro</code>, <code>inicio</code></td><td>CP-01, CP-02</td></tr>
+      <tr><td>RF-08</td><td>CU-05</td><td><code>servicios/ajustes</code>, <code>pantallas/ajustes</code></td><td>CP-08</td></tr>
+      <tr><td>RF-09</td><td>CU-06</td><td><code>ayuda</code></td><td>CP-09</td></tr>
+      <tr><td>RF-10</td><td>CU-01</td><td><code>detector_camara</code></td><td>CP-04</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h1>4. Artefactos de diseño</h1>
+<h2>4.1 Arquitectura por capas</h2>
+<p>La aplicación separa la interfaz, la lógica y los datos (Figura 2). Las pantallas solo llaman a servicios; los servicios encapsulan el modelo, la voz y el almacenamiento, y no dependen de la interfaz.</p>
+<figure>
+  <p><span class="num">Figura 2</span><br><span class="tit">Arquitectura de la aplicación por capas</span></p>
+  <svg viewBox="0 0 640 270" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="12">
+    <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <g stroke="#000" fill="none">
+      <rect x="2" y="5" width="636" height="70" rx="6" fill="#fff8cc"/>
+      <rect x="2" y="100" width="636" height="70" rx="6" fill="#fdebd3"/>
+      <rect x="2" y="195" width="636" height="70" rx="6" fill="#e8eef9"/>
+      <path d="M320,75 V98" marker-end="url(#fa)"/><path d="M320,170 V193" marker-end="url(#fa)"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="320" y="25" font-weight="bold">Capa de presentación (Flutter)</text>
+      <text x="320" y="45">Pantallas: Login · Registro · Inicio · Reconocer · Sumador · Historial · Ajustes · Ayuda</text>
+      <text x="320" y="63">Widgets: BotonGrande (doble toque) · DetectorCamara (estabilizador 4 de 5, linterna)</text>
+      <text x="320" y="120" font-weight="bold">Capa de servicios y dominio</text>
+      <text x="320" y="140">Voz (TTS dictado, tonos) · Clasificador (TFLite) · Cuentas (SHA-256) · Historial · Ajustes</text>
+      <text x="320" y="158">Dominio: Denominacion · montos (montoEnPalabras, leerMonto) · Prediccion · Registro · Usuario</text>
+      <text x="320" y="215" font-weight="bold">Capa de datos y plataforma</text>
+      <text x="320" y="235">shared_preferences (usuarios, sesión, historial, ajustes) · assets (soles.tflite, labels.txt, sonidos)</text>
+      <text x="320" y="253">Plataforma: cámara (CameraX / AVFoundation) · LiteRT · motor de voz del sistema · vibración</text>
+    </g>
+  </svg>
+</figure>
+
+<h2>4.2 Diagrama de clases</h2>
+<figure>
+  <p><span class="num">Figura 3</span><br><span class="tit">Diagrama de clases simplificado</span></p>
+  <svg viewBox="0 0 640 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="10.5">
+    <defs><marker id="fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#000"/></marker></defs>
+    <g stroke="#000" fill="#fff">
+      <rect x="2" y="5" width="150" height="88"/><path d="M2,22 H152 M2,58 H152" fill="none"/>
+      <rect x="165" y="5" width="150" height="88"/><path d="M165,22 H315 M165,48 H315" fill="none"/>
+      <rect x="328" y="5" width="150" height="88"/><path d="M328,22 H478 M328,70 H478" fill="none"/>
+      <rect x="490" y="5" width="148" height="88"/><path d="M490,22 H638 M490,48 H638" fill="none"/>
+      <rect x="2" y="120" width="150" height="80"/><path d="M2,137 H152 M2,155 H152" fill="none"/>
+      <rect x="165" y="120" width="150" height="80"/><path d="M165,137 H315 M165,155 H315" fill="none"/>
+      <rect x="328" y="120" width="150" height="80"/><path d="M328,137 H478 M328,170 H478" fill="none"/>
+      <rect x="490" y="120" width="148" height="80"/><path d="M490,137 H638 M490,170 H638" fill="none"/>
+      <rect x="2" y="225" width="200" height="70"/><path d="M2,242 H202 M2,265 H202" fill="none"/>
+      <rect x="220" y="225" width="200" height="70"/><path d="M220,242 H420 M220,265 H420" fill="none"/>
+      <rect x="438" y="225" width="200" height="70"/><path d="M438,242 H638" fill="none"/>
+    </g>
+    <g stroke="#000" fill="none">
+      <path d="M152,50 H163" marker-end="url(#fc)"/>
+      <path d="M315,50 H326" marker-end="url(#fc)"/>
+      <path d="M564,93 V118" marker-end="url(#fc)"/>
+      <path d="M152,160 H163" marker-end="url(#fc)"/>
+      <path d="M202,260 H218" marker-end="url(#fc)"/>
+    </g>
+    <g>
+      <text x="77" y="17" text-anchor="middle" font-weight="bold">DetectorCamara</text>
+      <text x="6" y="34">alDetectar(etiqueta, conf)</text><text x="6" y="47">alNoVerNada()</text>
+      <text x="6" y="71">alternarLinterna()</text><text x="6" y="85">silenciar(etiqueta)</text>
+      <text x="240" y="17" text-anchor="middle" font-weight="bold">Clasificador</text>
+      <text x="169" y="38">etiquetas: List&lt;String&gt;</text>
+      <text x="169" y="62">cargar()</text><text x="169" y="76">clasificar(cuadro): Prediccion</text>
+      <text x="403" y="17" text-anchor="middle" font-weight="bold">Prediccion</text>
+      <text x="332" y="36">etiqueta: String</text><text x="332" y="50">confianza: double</text><text x="332" y="64">brillo: double</text>
+      <text x="564" y="17" text-anchor="middle" font-weight="bold">Voz</text>
+      <text x="494" y="38">«singleton»</text>
+      <text x="494" y="62">dictar(partes, sonido, vibrar)</text><text x="494" y="76">decir(texto) · callar()</text>
+      <text x="77" y="132" text-anchor="middle" font-weight="bold">Cuentas</text>
+      <text x="6" y="150">actual: Usuario?</text>
+      <text x="6" y="168">registrar() · iniciarSesion()</text><text x="6" y="182">entrarComoInvitado()</text><text x="6" y="196">cerrarSesion()</text>
+      <text x="240" y="132" text-anchor="middle" font-weight="bold">Usuario</text>
+      <text x="169" y="150">usuario · nombre</text><text x="169" y="170">esInvitado: bool</text>
+      <text x="403" y="132" text-anchor="middle" font-weight="bold">Denominacion</text>
+      <text x="332" y="150">etiqueta · centimos</text><text x="332" y="164">esMoneda</text>
+      <text x="332" y="184">hablado: String</text><text x="332" y="197">corto: String</text>
+      <text x="564" y="132" text-anchor="middle" font-weight="bold">Ajustes</text>
+      <text x="494" y="150">velocidad · tono · umbral</text><text x="494" y="164">sonidos · vibracion · …</text>
+      <text x="494" y="184">cargar() · guardar()</text><text x="494" y="197">restaurar()</text>
+      <text x="102" y="237" text-anchor="middle" font-weight="bold">Historial</text>
+      <text x="6" y="258">registros: List&lt;Registro&gt;</text><text x="6" y="282">cargar() · agregar() · borrar()</text>
+      <text x="320" y="237" text-anchor="middle" font-weight="bold">Registro</text>
+      <text x="224" y="258">fecha · etiqueta · confianza · modo</text><text x="224" y="282">toJson() · fromJson()</text>
+      <text x="538" y="237" text-anchor="middle" font-weight="bold">Pantallas (8 clases)</text>
+      <text x="442" y="258">Login, Registro, Inicio, Reconocer,</text><text x="442" y="272">Sumador, Historial, Ajustes, Ayuda:</text>
+      <text x="442" y="286">usan los servicios de arriba</text>
+    </g>
+  </svg>
+  <p class="nota"><em>Nota.</em> Las flechas indican dependencia o composición: DetectorCamara usa a Clasificador; Clasificador produce Prediccion; Voz lee los Ajustes; Cuentas maneja un Usuario; Historial contiene Registros.</p>
+</figure>
+
+<h2>4.3 Diagrama de secuencia</h2>
+<figure>
+  <p><span class="num">Figura 4</span><br><span class="tit">Secuencia del caso de uso CU-01 Reconocer billete</span></p>
+  <svg viewBox="0 0 640 320" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="11">
+    <defs><marker id="fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <g stroke="#000" fill="#f2f2f2">
+      <rect x="5" y="5" width="80" height="28"/><rect x="100" y="5" width="110" height="28"/><rect x="225" y="5" width="105" height="28"/>
+      <rect x="345" y="5" width="95" height="28"/><rect x="455" y="5" width="70" height="28"/><rect x="540" y="5" width="95" height="28"/>
+    </g>
+    <g stroke="#777" stroke-dasharray="4,3"><path d="M45,33 V315 M155,33 V315 M277,33 V315 M392,33 V315 M490,33 V315 M587,33 V315"/></g>
+    <g stroke="#000" fill="none">
+      <path d="M45,65 H275" marker-end="url(#fs)"/>
+      <path d="M277,95 H390" marker-end="url(#fs)"/>
+      <path d="M392,125 H279" marker-end="url(#fs)" stroke-dasharray="5,3"/>
+      <path d="M277,150 h30 v22 h-28" marker-end="url(#fs)"/>
+      <path d="M277,200 H157" marker-end="url(#fs)"/>
+      <path d="M155,230 H488" marker-end="url(#fs)"/>
+      <path d="M490,260 H47" marker-end="url(#fs)" stroke-dasharray="5,3"/>
+      <path d="M155,292 H585" marker-end="url(#fs)"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="45" y="24">Usuario</text><text x="155" y="24">PantallaReconocer</text><text x="277" y="24">DetectorCamara</text>
+      <text x="392" y="24">Clasificador</text><text x="490" y="24">Voz</text><text x="587" y="24">Historial</text>
+    </g>
+    <g>
+      <text x="60" y="60">1. apunta la cámara al billete</text>
+      <text x="285" y="90">2. clasificar(cuadro) cada 150 ms</text>
+      <text x="285" y="120">3. Prediccion(etiqueta, confianza)</text>
+      <text x="312" y="166">4. votación: 4 de 5 cuadros, confianza ≥ 0,85</text>
+      <text x="165" y="195">5. alDetectar(etiqueta)</text>
+      <text x="165" y="225">6. dictar(«Billete de…», tono, vibración)</text>
+      <text x="100" y="255">7. «Billete de cincuenta soles»</text>
+      <text x="165" y="287">8. agregar(Registro)</text>
+    </g>
+  </svg>
+</figure>
+
+<h2>4.4 Navegación e interfaz</h2>
+<figure>
+  <p><span class="num">Figura 5</span><br><span class="tit">Diagrama de navegación entre pantallas</span></p>
+  <svg viewBox="0 0 640 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="12">
+    <defs><marker id="fn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <g stroke="#000" fill="#fff8cc">
+      <rect x="10" y="60" width="120" height="40" rx="8"/><rect x="10" y="160" width="120" height="40" rx="8"/>
+      <rect x="230" y="105" width="140" height="44" rx="8"/>
+      <rect x="480" y="8" width="150" height="34" rx="8"/><rect x="480" y="56" width="150" height="34" rx="8"/>
+      <rect x="480" y="104" width="150" height="34" rx="8"/><rect x="480" y="152" width="150" height="34" rx="8"/>
+      <rect x="480" y="200" width="150" height="34" rx="8"/>
+    </g>
+    <g stroke="#000" fill="none">
+      <path d="M60,100 V158" marker-end="url(#fn)"/><path d="M90,160 V102" marker-end="url(#fn)"/>
+      <path d="M130,80 L228,118" marker-end="url(#fn)"/><path d="M130,180 L228,140" marker-end="url(#fn)"/>
+      <path d="M370,120 L478,25" marker-end="url(#fn)"/><path d="M370,124 L478,73" marker-end="url(#fn)"/>
+      <path d="M370,127 H478" marker-end="url(#fn)"/><path d="M370,131 L478,169" marker-end="url(#fn)"/>
+      <path d="M370,135 L478,217" marker-end="url(#fn)"/>
+      <path d="M260,149 C230,235 120,240 70,202" marker-end="url(#fn)" stroke-dasharray="5,3"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="70" y="85">Iniciar sesión</text><text x="70" y="185">Crear cuenta</text>
+      <text x="300" y="125" font-weight="bold">Menú principal</text><text x="300" y="141" font-size="10.5">(6 botones grandes)</text>
+      <text x="555" y="30">Reconocer</text><text x="555" y="78">Sumador</text><text x="555" y="126">Historial</text>
+      <text x="555" y="174">Ajustes</text><text x="555" y="222">Ayuda</text>
+      <text x="175" y="238" font-size="10.5">Cerrar sesión</text>
+    </g>
+  </svg>
+</figure>
+<p>La interfaz se diseñó para los perfiles de la Tabla 3: amarillo (#FFD600) sobre negro, con un contraste de 14,9:1; botones de al menos 84 dp de alto; textos de 20 pt o más; y un diseño de una sola columna que se usa con una mano (Figura 6).</p>
+<figure>
+  <p><span class="num">Figura 6</span><br><span class="tit">Interfaz implementada en un teléfono Android</span></p>
+  <div class="par">
+    <img src="img/menu_principal.jpg" alt="Menú principal" style="width: 4.6cm">
+    <img src="img/reconocer_billete_20.jpg" alt="Reconocer billete de S/ 20" style="width: 4.6cm">
+  </div>
+</figure>
+
+<h2>4.5 Modelo de datos y diseño del modelo de IA</h2>
+<figure>
+  <p><span class="num">Tabla 9</span><br><span class="tit">Datos guardados en el teléfono</span></p>
+  <table class="apa">
+    <thead><tr><th>Clave</th><th>Contenido</th><th>Formato</th></tr></thead>
+    <tbody>
+      <tr><td><code>usuarios</code></td><td>Por usuario: nombre, sal y hash SHA-256 de la contraseña</td><td>JSON</td></tr>
+      <tr><td><code>sesion</code></td><td>Usuario con sesión recordada (o invitado)</td><td>Texto</td></tr>
+      <tr><td><code>historial_&lt;usuario&gt;</code></td><td>Hasta 300 registros: fecha, billete, confianza y modo</td><td>JSON</td></tr>
+      <tr><td><code>velocidad</code>, <code>tono</code>, <code>umbral</code>, …</td><td>Ajustes de voz, sonidos, vibración, linterna y uso</td><td>Número / booleano</td></tr>
+    </tbody>
+  </table>
+</figure>
+<figure>
+  <p><span class="num">Tabla 10</span><br><span class="tit">Diseño del modelo de reconocimiento</span></p>
+  <table class="apa">
+    <tbody>
+      <tr><td><strong>Entrada</strong></td><td>Recorte central de 224 × 224 píxeles RGB (0–255)</td></tr>
+      <tr><td><strong>Red base</strong></td><td>MobileNetV3-Small preentrenada en ImageNet</td></tr>
+      <tr><td><strong>Cabeza</strong></td><td>Pooling promedio, dropout de 0,3 y capa densa softmax de 4 clases</td></tr>
+      <tr><td><strong>Entrenamiento</strong></td><td>Fase 1: 12 épocas con la base congelada (Adam 10⁻³). Fase 2: 10 épocas de ajuste fino (Adam 10⁻⁵). Pesos por clase y parada temprana</td></tr>
+      <tr><td><strong>Despliegue</strong></td><td>TensorFlow Lite con cuantización de rango dinámico: 1,13 MB</td></tr>
+      <tr><td><strong>Decisión</strong></td><td>Umbral de confianza de 0,85 y votación de 4 de 5 cuadros</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h1>5. Pruebas y métricas</h1>
+<figure>
+  <p><span class="num">Tabla 11</span><br><span class="tit">Pruebas unitarias (PU) y evaluación del modelo (EV)</span></p>
+  <table class="apa">
+    <thead><tr><th>ID</th><th>Prueba</th><th>Criterio</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>PU-01</td><td>Montos en palabras (13 verificaciones)</td><td>«veintiún soles», «cien soles», etc.</td><td class="ok">Aprobada</td></tr>
+      <tr><td>PU-02</td><td>Formato y lectura de montos (6 verificaciones)</td><td>«12,5» → 1250 céntimos</td><td class="ok">Aprobada</td></tr>
+      <tr><td>PU-03</td><td>Frases de las denominaciones (4 verificaciones)</td><td>«Billete de cincuenta soles»</td><td class="ok">Aprobada</td></tr>
+      <tr><td>EV-01</td><td>Exactitud en 1237 imágenes de prueba</td><td>≥ 95&nbsp;%</td><td class="ok">96,9&nbsp;%</td></tr>
+      <tr><td>EV-02</td><td>Error en los anuncios con umbral de 0,85</td><td>&lt; 1&nbsp;%</td><td class="ok">0,77&nbsp;%</td></tr>
+      <tr><td>EV-03</td><td>Muestra externa de 12 imágenes</td><td>Sin anuncios erróneos</td><td class="ok">10/12 aciertos; 0 errores anunciados</td></tr>
+    </tbody>
+  </table>
+  <p class="nota"><em>Nota.</em> Además, <code>flutter analyze</code> no reportó problemas.</p>
+</figure>
+<figure>
+  <p><span class="num">Tabla 12</span><br><span class="tit">Casos de prueba funcionales en el dispositivo (CP)</span></p>
+  <table class="apa">
+    <thead><tr><th>ID</th><th>Caso de prueba</th><th>Resultado esperado</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>CP-01</td><td>Crear una cuenta e iniciar sesión</td><td>Abre el menú con «Hola, &lt;nombre&gt;»</td><td class="ok">Aprobado</td></tr>
+      <tr><td>CP-02</td><td>Entrar como invitado</td><td>Abre el menú sin cuenta</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-03</td><td>Reconocer un billete de S/ 20 doblado</td><td>Muestra «S/ 20» y lo dicta</td><td class="ok">Aprobado</td></tr>
+      <tr><td>CP-04</td><td>Encender la linterna</td><td>Se enciende y lo anuncia</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-05</td><td>Sumar dos billetes</td><td>Dicta el total correcto</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-06</td><td>Monto a pagar de S/ 25 con S/ 30</td><td>Dicta «Tu vuelto es cinco soles»</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-07</td><td>Revisar el historial</td><td>Lista los billetes reconocidos</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-08</td><td>Cambiar la velocidad de la voz</td><td>La voz cambia y se guarda</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-09</td><td>Escuchar la ayuda</td><td>Lee las instrucciones</td><td class="pend">Por ejecutar</td></tr>
+      <tr><td>CP-10</td><td>Usar el menú con TalkBack activado</td><td>Los botones se anuncian y abren con doble toque</td><td class="pend">Por ejecutar</td></tr>
+    </tbody>
+  </table>
+</figure>
+<figure>
+  <p><span class="num">Tabla 13</span><br><span class="tit">Métricas del producto</span></p>
+  <table class="apa">
+    <thead><tr><th>Métrica</th><th>Valor</th><th>Meta</th></tr></thead>
+    <tbody>
+      <tr><td>Exactitud / F1 macro del modelo (prueba)</td><td>96,9&nbsp;% / 0,969</td><td>≥ 95&nbsp;%</td></tr>
+      <tr><td>Cobertura de anuncios con umbral de 0,85</td><td>94,3&nbsp;%</td><td>—</td></tr>
+      <tr><td>Error en los anuncios</td><td>0,77&nbsp;%</td><td>&lt; 1&nbsp;%</td></tr>
+      <tr><td>Tamaño del modelo / del APK (ARM64)</td><td>1,13 MB / 27,1 MB</td><td>≤ 5 MB / ≤ 50 MB</td></tr>
+      <tr><td>Contraste de la interfaz</td><td>14,9:1</td><td>≥ 7:1 (WCAG AAA)</td></tr>
+      <tr><td>Código fuente</td><td>2242 líneas de Dart en 19 archivos</td><td>—</td></tr>
+      <tr><td>Versión mínima de Android</td><td>7.0 (API 24)</td><td>—</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<h1>6. Usabilidad del prototipo</h1>
+<p class="sin-sangria"><strong>Ergonomía:</strong> una sola columna de botones grandes que se alcanzan con el pulgar; en la cámara, tocar en cualquier parte de la pantalla repite el valor o suma el billete, sin necesidad de apuntar a un botón; la pantalla no se apaga mientras la cámara está activa.</p>
+<p class="sin-sangria"><strong>Ayuda:</strong> instrucciones habladas al entrar a cada pantalla, una pantalla de Ayuda que se puede escuchar completa, consejos automáticos cuando no se reconoce un billete y un manual de instalación.</p>
+<p class="sin-sangria"><strong>Métodos de entrada y salida:</strong> toque y doble toque (primero escuchar, luego confirmar), gestos de TalkBack y VoiceOver, teclado y autocompletado en los formularios, cámara como entrada principal, y salida por voz tipo dictado, tonos diferenciados, vibración y texto de gran tamaño.</p>
+
+</body>
+</html>

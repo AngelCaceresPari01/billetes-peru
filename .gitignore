@@ -7,3 +7,9 @@ testing_set/
 *.zip
 .DS_Store
 Thumbs.db
+
+# Generador de diapositivas
+entrega/diapositivas/node_modules/
+entrega/diapositivas/vista_previa.html
+entrega/diapositivas/guion.html
+entrega/diapositivas/*.pptx
