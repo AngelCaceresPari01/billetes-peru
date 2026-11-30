@@ -104,6 +104,10 @@ La Fig.~\ref{fig:arbol} resume el análisis del problema mediante un árbol de p
 \item Implementar en Flutter una aplicación con reconocimiento, sumador con vuelto, historial, cuentas y ajustes, usable con y sin lector de pantalla.
 \end{enumerate}
 
+\subsection{Justificación y responsabilidad social}
+
+El proyecto responde a una necesidad real de un grupo vulnerable: identificar el dinero sin depender de otra persona. Su aporte social es directo. Da más autonomía en las compras, reduce el riesgo de engaño con el vuelto y es accesible para todos, porque es gratuito, funciona sin internet y no envía imágenes fuera del teléfono. Se alinea con el Objetivo de Desarrollo Sostenible~10, reducción de las desigualdades~\cite{onu2015}, y con la Ley N.° 29973, que reconoce el derecho de las personas con discapacidad a la accesibilidad~\cite{ley29973}. En lo técnico, ofrece un modelo abierto y reproducible para el sol peruano, que puede ampliarse a nuevas denominaciones.
+
 \subsection{Antecedentes}
 
 Caytuiro-Silva \emph{et al.}~\cite{caytuiro2023,mendeley2023} publicaron el primer conjunto de datos etiquetado de billetes peruanos: 9315 fotografías tomadas con celulares de las dos familias de billetes de S/~10, 20, 50 y 100, con fondos e iluminaciones variadas, pero sin modelos entrenados de referencia. En otros países, Mushtaq \emph{et al.}~\cite{mushtaq2025} reconocieron billetes paquistaníes para personas ciegas con YOLOv8 (99,1~\% de exactitud); Ghanem \emph{et al.}~\cite{ghanem2025} compararon YOLOv8, YOLOv9 y YOLOv10 con billetes egipcios (F1 de 0,9715 con YOLOv10), sin evaluarlos en un teléfono; y Shreya \emph{et al.}~\cite{shreya2025} combinaron un YOLOv8 nano modificado con retroalimentación por voz para dólares, euros y takas (97,73~\% de exactitud). BankNote-Net~\cite{oviedo2022} propone un conjunto abierto de 24\,826 imágenes de 17 monedas para tecnologías de asistencia, con un codificador MobileNetV2. En cuanto a técnicas, este trabajo se apoya en MobileNetV3~\cite{howard2019}, diseñada para teléfonos; en la transferencia de aprendizaje desde ImageNet~\cite{yosinski2014,deng2009}; y en la cuantización de redes para inferencia eficiente~\cite{jacob2018}.
@@ -123,37 +127,65 @@ Caytuiro-Silva \emph{et al.}~\cite{caytuiro2023,mendeley2023} publicaron el prim
 
 \section{Métodos}
 
-\subsection{Naturaleza y enfoque del proyecto}
+\subsection{Metodología y fases}
 
-Se trata de una investigación aplicada con enfoque cuantitativo. El desarrollo siguió cinco fases iterativas: 1) análisis del problema y de requerimientos; 2) preparación de datos; 3) entrenamiento y evaluación del modelo; 4) diseño e implementación de la aplicación; y 5) pruebas fuera de línea y en un dispositivo real.
+Se trata de una investigación aplicada con enfoque cuantitativo. Para el modelo se siguió CRISP-DM~\cite{chapman2000}: comprensión del problema y de los datos, preparación, modelado, evaluación y despliegue. Para la aplicación se usó un prototipado incremental en tres incrementos: I1, cámara, modelo y voz; I2, sumador e historial; e I3, cuentas, ajustes y ayuda. La Tabla~\ref{tab:fases} documenta las siete fases y los artefactos de cada una.
+
+\begin{table}[!t]
+\caption{Fases del proyecto y artefactos producidos}
+\label{tab:fases}
+\centering
+\footnotesize
+\begin{tabular}{|p{2.2cm}|p{5.5cm}|}
+\hline
+\textbf{Fase} & \textbf{Artefactos} \\
+\hline
+F1. Análisis & Árbol de problemas, perfiles de usuario, catálogo de requisitos, casos de uso, riesgos y trazabilidad \\
+F2. Datos & Distribución y particiones del conjunto de datos \\
+F3. Modelado & Modelo \texttt{.tflite}, curvas y métricas de evaluación \\
+F4. Diseño & Arquitectura por capas; diagramas de clases, secuencia y navegación; modelo de datos \\
+F5. Implementación & Código Flutter (2242 líneas en 19 archivos), en tres incrementos \\
+F6. Pruebas & Pruebas unitarias, evaluación del modelo y casos de prueba funcionales \\
+F7. Despliegue & APK, repositorio público, artículo y manual \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Alcance y planificación}
+
+El alcance comprende el reconocimiento sin conexión de los billetes de S/~10, 20, 50 y 100 de ambas familias, la salida por voz, el sumador con vuelto, el historial, las cuentas locales, los ajustes y la ayuda, en una versión para Android. Quedan fuera el billete de S/~200, las monedas, la detección de billetes falsos y la sincronización en la nube. Los recursos fueron un equipo de dos estudiantes con un docente asesor, una laptop, un teléfono Android y herramientas gratuitas (Google Colab, Flutter, Android Studio, GitHub y Overleaf), sin costo de licencias. El cronograma estimado abarca 12 semanas del semestre 2026-B: análisis (S1--S2), datos (S3), modelado (S4--S5), diseño (S5--S6), implementación (S6--S9), pruebas (S9--S10) y despliegue y documentación (S11--S12).
 
 \subsection{Análisis de requerimientos}
 
-Los requerimientos (Tabla~\ref{tab:req}) se obtuvieron mediante análisis documental de estadísticas y antecedentes~\cite{who2019,inei2019,caytuiro2023}, comparación con soluciones existentes~\cite{cashreader,mushtaq2025,ghanem2025,shreya2025} y las pautas de accesibilidad WCAG~2.2~\cite{wcag22}, en particular las de contraste, tamaño de los objetivos táctiles y compatibilidad con lectores de pantalla.
+Los requerimientos (Tabla~\ref{tab:req}) se obtuvieron con cuatro técnicas: análisis documental de estadísticas y antecedentes~\cite{who2019,inei2019,caytuiro2023}; comparación con soluciones existentes~\cite{cashreader,mushtaq2025,ghanem2025,shreya2025}; revisión de normas, como las pautas WCAG~2.2~\cite{wcag22} y la Ley N.° 29973~\cite{ley29973}; y la construcción de tres perfiles de usuario: persona ciega, persona con baja visión y acompañante. El análisis produjo también nueve casos de uso, ocho riesgos con su mitigación (por ejemplo, para la poca luz, aumentos de brillo y linterna automática; para los anuncios falsos, umbral y votación) y una matriz que traza cada requisito hasta sus casos de uso, componentes y pruebas. Estos artefactos se detallan en el documento de artefactos del repositorio.
 
 \begin{table}[!t]
 \caption{Requerimientos funcionales (RF) y no funcionales (RNF)}
 \label{tab:req}
 \centering
 \footnotesize
-\begin{tabular}{|c|p{6.9cm}|}
+\begin{tabular}{|c|p{6.6cm}|}
 \hline
 \textbf{ID} & \textbf{Requerimiento} \\
 \hline
-RF1 & Reconocer en tiempo real la denominación del billete con la cámara trasera. \\
-RF2 & Anunciar el valor por voz con estilo de dictado, tono y vibración. \\
-RF3 & Sumar billetes, deshacer, reiniciar y calcular lo que falta o el vuelto de un monto a pagar. \\
-RF4 & Guardar un historial de reconocimientos por usuario. \\
-RF5 & Registrar cuentas, iniciar sesión o entrar como invitado. \\
-RF6 & Ajustar voz, sonidos, vibración, linterna y nivel de confianza. \\
-RF7 & Ofrecer ayuda hablada. \\
+RF-01 & Reconocer en tiempo real el billete con la cámara trasera. \\
+RF-02 & Anunciar el valor por voz tipo dictado, con tono y vibración. \\
+RF-03 & Callar si la confianza es menor al umbral. \\
+RF-04 & Sumar billetes, deshacer, reiniciar y decir el total. \\
+RF-05 & Calcular lo que falta o el vuelto de un monto a pagar. \\
+RF-06 & Guardar y leer el historial por usuario. \\
+RF-07 & Registrar cuentas, iniciar sesión o entrar como invitado. \\
+RF-08 & Ajustar voz, sonidos, vibración, linterna y umbral. \\
+RF-09 & Ofrecer ayuda hablada. \\
+RF-10 & Encender la linterna manualmente o con poca luz. \\
 \hline
-RNF1 & Funcionar sin conexión a internet (inferencia en el dispositivo). \\
-RNF2 & Ser usable con TalkBack/VoiceOver y sin ellos; alto contraste y botones grandes. \\
-RNF3 & Modelo menor de 5~MB y aplicación menor de 50~MB. \\
-RNF4 & No enviar imágenes fuera del teléfono; contraseñas cifradas. \\
-RNF5 & Preferir el silencio a un anuncio dudoso (umbral de confianza). \\
-RNF6 & Código único para Android e iOS. \\
+RNF-01 & Funcionar sin internet (inferencia en el dispositivo). \\
+RNF-02 & Ser usable con y sin TalkBack/VoiceOver; contraste de al menos 7:1. \\
+RNF-03 & Modelo de hasta 5~MB y aplicación de hasta 50~MB. \\
+RNF-04 & No enviar imágenes; contraseñas con SHA-256 y sal. \\
+RNF-05 & Un solo código para Android e iOS. \\
+RNF-06 & Código por capas, con pruebas y sin errores de análisis. \\
+RNF-07 & Menos de 1~\% de anuncios erróneos. \\
 \hline
 \end{tabular}
 \end{table}
@@ -258,6 +290,8 @@ y no repite el mismo valor antes de 5~s. Si el brillo medio de los cuadros es ba
 
 \textbf{Módulos.} El \emph{Sumador} acumula los montos en céntimos (enteros, para evitar errores de redondeo) y, si se indica un monto a pagar, anuncia cuánto falta o el vuelto. El \emph{Historial} guarda hasta 300 registros por usuario. Las \emph{cuentas} son locales: la contraseña se guarda como SHA-256 con una sal aleatoria de 16 bytes. Ninguna imagen sale del teléfono.
 
+\textbf{Artefactos de diseño.} Además de la Fig.~\ref{fig:arq}, el diseño se documentó con una arquitectura por capas (presentación, servicios y datos), un diagrama de clases, el diagrama de secuencia del caso de uso «Reconocer billete», el diagrama de navegación entre pantallas y el modelo de datos guardados en el teléfono.
+
 \subsection{Pruebas y experimentos}
 
 \begin{enumerate}
@@ -343,7 +377,7 @@ Tamaño del modelo & \multicolumn{2}{c|}{1,13~MB} \\
 
 \subsection{Aplicación desarrollada}
 
-La Fig.~\ref{fig:app} muestra la aplicación funcionando en un teléfono Android. Tiene siete pantallas: inicio de sesión y registro, menú, Reconocer, Sumador, Historial, Ajustes y Ayuda. En la prueba funcional reconoció un billete de S/~20 de la familia antigua, doblado y sobre un fondo con estampado, y lo anunció por voz. El APK de producción para arquitecturas ARM64 pesa 27,1~MB (22,1~MB para ARMv7), por lo que cumple RNF3. Las pruebas unitarias de conversión de montos a palabras pasaron y el análisis estático no reportó problemas.
+La Fig.~\ref{fig:app} muestra la aplicación funcionando en un teléfono Android. Tiene siete pantallas: inicio de sesión y registro, menú, Reconocer, Sumador, Historial, Ajustes y Ayuda. En la prueba funcional reconoció un billete de S/~20 de la familia antigua, doblado y sobre un fondo con estampado, y lo anunció por voz. El APK de producción para arquitecturas ARM64 pesa 27,1~MB (22,1~MB para ARMv7), por lo que cumple RNF-03. Las pruebas unitarias de conversión de montos a palabras pasaron y el análisis estático no reportó problemas. En usabilidad, la ergonomía se apoya en botones grandes en una columna y en poder tocar cualquier parte de la cámara; la ayuda, en instrucciones habladas en cada pantalla y en una pantalla de Ayuda; y los métodos de entrada incluyen toque y doble toque, gestos de TalkBack, teclado en los formularios y la cámara.
 
 \begin{figure}[!t]
 \centering
@@ -369,7 +403,7 @@ En la Fig.~\ref{fig:ejemplos}, de 12 imágenes de la carpeta de prueba original,
 
 \subsection{Disponibilidad del código y de los datos}
 
-El código fuente de la aplicación, el \emph{notebook} de entrenamiento, el modelo \texttt{soles.tflite}, el APK instalable y este artículo están disponibles públicamente en \url{https://github.com/AngelCaceresPari01/billetes-peru}. El conjunto de datos puede descargarse de Mendeley Data~\cite{mendeley2023}.
+El código fuente de la aplicación, el \emph{notebook} de entrenamiento, el modelo \texttt{soles.tflite}, el APK instalable, el documento de artefactos de análisis y diseño, el manual de instalación y este artículo están disponibles públicamente en \url{https://github.com/AngelCaceresPari01/billetes-peru}. El conjunto de datos puede descargarse de Mendeley Data~\cite{mendeley2023}.
 
 \section{Discusión}
 
@@ -431,6 +465,8 @@ Los autores agradecen a Caytuiro-Silva \emph{et al.} por publicar abiertamente e
 \bibitem{caytuiro2023} N.~E. Caytuiro-Silva, J.~M. Peña-Alejandro, E.~G. Castro-Gutierrez, J.~Sulla-Torres, and B.~Maraza-Quispe, ``Annotated Peruvian banknote dataset for currency recognition and classification,'' \emph{Data in Brief}, vol.~51, Art.~no.~109715, 2023, doi: 10.1016/j.dib.2023.109715.
 \bibitem{mendeley2023} N.~E. Caytuiro-Silva \emph{et al.}, ``Peruvian Banknotes,'' Mendeley Data, V1, 2023, doi: 10.17632/22jmt8xhpn.1.
 \bibitem{cashreader} Perkins School for the Blind, ``Cash Reader.'' [Online]. Available: \url{https://www.perkins.org/resource/cash-reader/}
+\bibitem{onu2015} Naciones Unidas, ``Transformar nuestro mundo: la Agenda 2030 para el Desarrollo Sostenible,'' Resolución A/RES/70/1, 2015.
+\bibitem{ley29973} Congreso de la República del Perú, ``Ley N.° 29973, Ley General de la Persona con Discapacidad,'' \emph{Diario Oficial El Peruano}, dic. 2012.
 \bibitem{mushtaq2025} A.~Mushtaq, H.~W. Khan, M.~Salman, F.~Abid, J.~Rasheed, and S.~Alsubai, ``Helping blind individuals: Pakistani currency recognition system for blind people using the YOLOv8 model,'' \emph{UPB Sci. Bull., Ser. C}, vol.~87, no.~4, pp.~139--156, 2025.
 \bibitem{ghanem2025} A.~M. Ghanem \emph{et al.}, ``Recognizing Egyptian currency for people with visual impairment using deep learning models,'' \emph{Sci. Rep.}, vol.~15, Art.~no.~34288, 2025, doi: 10.1038/s41598-025-20646-x.
 \bibitem{shreya2025} S.~A. Shreya, M.~A.~I. Siddique, and S.~Tasnim, ``Real-time currency detection and voice feedback for visually impaired individuals,'' arXiv:2510.20267, 2025.
@@ -439,6 +475,7 @@ Los autores agradecen a Caytuiro-Silva \emph{et al.} por publicar abiertamente e
 \bibitem{yosinski2014} J.~Yosinski, J.~Clune, Y.~Bengio, and H.~Lipson, ``How transferable are features in deep neural networks?'' in \emph{Adv. Neural Inf. Process. Syst.}, vol.~27, 2014, pp.~3320--3328.
 \bibitem{deng2009} J.~Deng, W.~Dong, R.~Socher, L.-J. Li, K.~Li, and L.~Fei-Fei, ``ImageNet: A large-scale hierarchical image database,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2009, pp.~248--255.
 \bibitem{jacob2018} B.~Jacob \emph{et al.}, ``Quantization and training of neural networks for efficient integer-arithmetic-only inference,'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2018, pp.~2704--2713.
+\bibitem{chapman2000} P.~Chapman, J.~Clinton, R.~Kerber, T.~Khabaza, T.~Reinartz, C.~Shearer, and R.~Wirth, \emph{CRISP-DM 1.0: Step-by-step data mining guide}. SPSS Inc., 2000.
 \bibitem{abadi2016} M.~Abadi \emph{et al.}, ``TensorFlow: A system for large-scale machine learning,'' in \emph{Proc. 12th USENIX Symp. Operating Syst. Design Implement. (OSDI)}, 2016, pp.~265--283.
 \bibitem{litert} Google, ``LiteRT overview,'' Google AI Edge. [Online]. Available: \url{https://ai.google.dev/edge/litert}
 \bibitem{flutter} Google, ``Flutter documentation.'' [Online]. Available: \url{https://docs.flutter.dev/}
