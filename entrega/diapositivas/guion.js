@@ -14,7 +14,7 @@ const filas = notas.map((n, i) => {
   const fila = `<tr><td>${i + 1}</td><td>${titulos[i] || ''}</td><td>${fmt(t)}–${fmt(t + seg)}</td><td>${n}</td></tr>`;
   t += seg;
   if (i === 9) {
-    const demo = 60;
+    const demo = 45;
     t += demo;
     return fila + `<tr class="demo"><td>—</td><td>Demostración</td><td>${fmt(t - demo)}–${fmt(t)}</td><td>Mostrar la app en el celular (grabación de pantalla): abrir Reconocer, enfocar un billete y dejar que se escuche la voz; luego sumar dos billetes en el Sumador con un monto a pagar.</td></tr>`;
   }
